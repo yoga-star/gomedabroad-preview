@@ -3,7 +3,7 @@
 import { Story, shots, total } from './story.js';
 import TONES from './story-tones.js';
 const box = document.querySelector('[data-story]'), stage = box.querySelector('.stage'), cv = stage.querySelector('canvas'), q = new URLSearchParams(location.search), test = q.has('t') || q.has('test'), root = document.documentElement;
-const sheet = document.getElementById('after'), begin = sheet.querySelector('[data-start]'), skip = box.querySelector('.go');
+const sheet = document.getElementById('after'), begin = box.querySelector('[data-start]'), skip = box.querySelector('.go');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, lines = [...box.querySelectorAll('[data-at]')], geo = box.querySelector('[data-geo]'), side = Math.min(screen.width, screen.height);
 const HOLD = .35; // the last picture stays for a third of a screen
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rest = ms => new Promise(r => setTimeout(r, ms)); let S = null, open = false, opening = false, warmUp = () => {}, onOpen = () => {}, onFold = () => {};
@@ -12,12 +12,12 @@ root.style.overflowAnchor = 'none'; // the page corrects its own scroll position
 /* ---------- open and fold ---------- */
 const jump = y => scrollTo({ top: y, behavior: 'instant' }), top = el => el.getBoundingClientRect().top + scrollY;
 async function start(from = 0, wait = 420) {
-  if (open || opening) return; opening = true; warmUp(); box.classList.add('going'); sheet.classList.add('down'); if (scrollY > 2) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); if (!calm) await rest(wait);
+  if (open || opening) return; opening = true; warmUp(); box.classList.add('going'); if (scrollY > 2) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); if (!calm) await rest(wait);
   open = true; opening = false; box.classList.remove('going'); box.classList.add('open'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (S) { jump(0); onOpen(from); skip.focus({ preventScroll: true }); } else { const w = box.querySelector('.plates'); scrollTo({ top: top(w) - 70, behavior: calm ? 'instant' : 'smooth' }); w.focus({ preventScroll: true }); }
 }
 function fold(go) { // go: straight to the details. Otherwise the visitor is already there and must not notice anything
-  if (!open) return; const y = scrollY, h = box.offsetHeight; open = false; box.classList.remove('open'); sheet.classList.remove('down'); if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+  if (!open) return; const y = scrollY, h = box.offsetHeight; open = false; box.classList.remove('open'); if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
   jump(go ? top(sheet) : y - (h - box.offsetHeight)); onFold(); if (go) sheet.focus({ preventScroll: true });
 }
 function leave() { if (!open) return; if (calm || !document.startViewTransition) return fold(true); root.classList.add('rise'); const v = document.startViewTransition(() => fold(true)); v.ready.catch(() => {}); v.finished.catch(() => {}).then(() => root.classList.remove('rise')); }
